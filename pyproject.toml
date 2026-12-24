@@ -1,0 +1,7 @@
+[build-system]
+requires=["setuptools"]
+[project]
+name="grounded-rag-lab"
+version="0.1.0"
+description="Hybrid retrieval RAG with citation grounding and retrieval evals, stdlib only"
+requires-python=">=3.10"
