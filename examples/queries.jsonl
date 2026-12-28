@@ -1,12 +1,43 @@
-{"query": "how long does a refund take", "relevant": ["refunds"]}
-{"query": "when will my parcel arrive with express delivery", "relevant": ["shipping"]}
+{"query": "how long does a refund take to reach my bank", "relevant": ["refunds"]}
+{"query": "prepaid label return within thirty days", "relevant": ["returns"]}
+{"query": "bank reversed my card payment dispute", "relevant": ["chargebacks"]}
+{"query": "spend a gift card across several orders", "relevant": ["gift-cards"]}
+{"query": "free delivery on orders over fifty pounds", "relevant": ["shipping"]}
+{"query": "tracking has not updated for three working days", "relevant": ["tracking"]}
+{"query": "duties and taxes on delivery to the EU", "relevant": ["international-shipping"]}
 {"query": "does the warranty cover accidental damage", "relevant": ["warranty"]}
-{"query": "my password reset link expired", "relevant": ["passwords"]}
-{"query": "where do I download a VAT invoice", "relevant": ["invoices"]}
-{"query": "how do I return an item for free", "relevant": ["returns"]}
-{"query": "cancel subscription before renewal charge", "relevant": ["subscriptions"]}
+{"query": "out of warranty repair quoted before work starts", "relevant": ["repairs"]}
+{"query": "password reset link expired after one hour", "relevant": ["passwords"]}
+{"query": "lost access to my email account recovery identity checks", "relevant": ["account-recovery"]}
+{"query": "two factor authentication authenticator app", "relevant": ["security"]}
+{"query": "download a VAT invoice with tax breakdown", "relevant": ["invoices"]}
+{"query": "gift receipt hides the price", "relevant": ["receipts"]}
+{"query": "update an expired saved card", "relevant": ["payment-methods"]}
+{"query": "cancel subscription before the renewal charge", "relevant": ["subscriptions"]}
+{"query": "billing date in a shorter month", "relevant": ["billing-cycles"]}
 {"query": "export my personal data", "relevant": ["privacy"]}
+{"query": "how long are order records kept", "relevant": ["data-retention"]}
 {"query": "what happens when I exceed the API rate limit", "relevant": ["api-limits"]}
+{"query": "revoke a leaked API key", "relevant": ["api-keys"]}
+{"query": "webhook deliveries retried with backoff", "relevant": ["webhooks"]}
 {"query": "when is phone support available", "relevant": ["support-hours"]}
-{"query": "do you sell gift cards in store", "relevant": []}
+{"query": "loyalty points expire after twelve months", "relevant": ["loyalty"]}
+{"query": "how do I get my money back after sending something back", "relevant": ["refunds", "returns"]}
+{"query": "my parcel has not turned up yet", "relevant": ["tracking", "shipping"]}
+{"query": "I forgot my login details and cannot get in", "relevant": ["passwords", "account-recovery"]}
+{"query": "can I get a copy of the bill for my accountant", "relevant": ["invoices", "receipts"]}
+{"query": "stop my monthly plan from renewing", "relevant": ["subscriptions"]}
+{"query": "delete everything you hold about me", "relevant": ["privacy"]}
+{"query": "how many calls can my app make each minute", "relevant": ["api-limits"]}
+{"query": "is help available at the weekend", "relevant": ["support-hours", "contact"]}
+{"query": "the zip broke after two months, is that covered", "relevant": ["warranty", "repairs"]}
+{"query": "change the card you charge each month", "relevant": ["payment-methods", "subscriptions"]}
+{"query": "send a present to my sister in France", "relevant": ["international-shipping", "gift-cards"]}
+{"query": "the thing I bought stopped working", "relevant": ["warranty", "repairs"]}
+{"query": "when does my gift card balance expire", "relevant": []}
+{"query": "do you offer a student discount", "relevant": []}
+{"query": "will you price match a competitor", "relevant": []}
+{"query": "change my delivery address after dispatch", "relevant": []}
+{"query": "book a same day courier in London", "relevant": []}
+{"query": "can I pay with cryptocurrency", "relevant": []}
 {"query": "what is the weather in London tomorrow", "relevant": []}
