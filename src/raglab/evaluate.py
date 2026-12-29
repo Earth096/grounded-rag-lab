@@ -4,7 +4,10 @@ Tune chunking, fusion and reranking against these numbers on a
 labelled query set, not against vibes. Each mode is reported side by
 side so the hybrid has to earn its complexity over BM25 alone. Pure
 modes are not reranked (see retrieve.py), so the comparison is
-between BM25, hashing-dense, and fusion plus reranking.
+between BM25, dense over the chosen embedder, and fusion plus
+reranking. Swap the embedder and re-run to see what a real model
+buys on the paraphrase queries; the CLI labels its output with the
+embedder identity so runs stay comparable.
 
 Citation coverage is averaged over non-abstained answers only. The
 query set is small and self-authored; treat the numbers as a

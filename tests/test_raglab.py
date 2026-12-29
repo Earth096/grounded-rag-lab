@@ -207,7 +207,10 @@ def test_cli_eval_and_query(capsys):
     queries = str(ROOT / "examples" / "queries.jsonl")
     assert main(["eval", "--corpus", corpus, "--queries", queries]) == 0
     out = json.loads(capsys.readouterr().out)
-    assert set(out) == {"bm25", "dense", "hybrid"}
+    # The report names its embedder: numbers from different models
+    # are not comparable without that label.
+    assert out["embedder"] == "hashing:dims=512"
+    assert set(out["results"]) == {"bm25", "dense", "hybrid"}
     assert main(["query", "how long does a refund take", "--corpus", corpus]) == 0
     assert "refunds" in capsys.readouterr().out
 

@@ -1,43 +1,23 @@
-"""Two retrievers behind one interface: BM25 and hashing embeddings.
+"""Two retrievers behind one interface: BM25 and dense embeddings.
 
-BM25 wins on exact terms, ids and rare words. A real dense embedding
-model would also win on paraphrase, but the embedder here is signed
-feature hashing over word unigrams and bigrams: lexical, not semantic.
-"Money back guarantee" shares no features with a refunds document that
-never uses those words, and scores accordingly. It is a stand-in with
-the interface a real embedding model would use, text in and an
-L2-normalised vector out, so swapping embed() for a model call changes
-nothing downstream. The eval numbers in the README are reported with
-that limitation in plain sight, including paraphrase queries it fails.
+BM25 wins on exact terms, ids and rare words. Dense retrieval wins
+on paraphrase when the embedder is a real model; with the default
+hashing embedder it is lexical only and wins on nothing semantic.
+See embeddings.py for the models available and what each one is.
 
-Titles are concatenated once into the indexed text for both retrievers.
-There is no title weighting here; the title boost lives in the
-reranker in retrieve.py.
+Titles are concatenated once into the indexed text for both
+retrievers. There is no title weighting here; the title boost lives
+in the reranker in retrieve.py.
 """
 
-import hashlib
 import math
-import re
 from collections import Counter, defaultdict
 
 from .chunking import Chunk
+from .embeddings import Embedder, EmbeddingError, HashingEmbedder, normalise
+from .text import STOP, TOK, stem, tokens
 
-TOK = re.compile(r"[a-z0-9]+")
-STOP = set(
-    "the a an and or of to in is are for on with how do does i my me it "
-    "this that when where what will can you your".split()
-)
-
-
-def stem(t: str) -> str:
-    for suf in ("ing", "edly", "ed", "es", "s"):
-        if t.endswith(suf) and len(t) - len(suf) >= 3:
-            return t[: -len(suf)]
-    return t
-
-
-def tokens(text: str) -> list[str]:
-    return [stem(t) for t in TOK.findall(text.lower()) if t not in STOP and len(t) > 1]
+__all__ = ["BM25", "Dense", "STOP", "TOK", "embed", "stem", "tokens"]
 
 
 def _validate_k(k: int) -> None:
@@ -74,38 +54,57 @@ class BM25:
 
 
 def embed(text: str, dims: int = 512) -> list[float]:
-    """Signed feature hashing over word unigrams and bigrams.
-
-    Lexical only: shared words and word pairs are the whole signal.
-    """
-    if dims < 1:
-        raise ValueError("dims must be at least 1")
-    vec = [0.0] * dims
-    toks = tokens(text)
-    feats = toks + [a + "_" + b for a, b in zip(toks, toks[1:], strict=False)]
-    for f in feats:
-        h = int(hashlib.md5(f.encode()).hexdigest(), 16)
-        vec[h % dims] += 1.0 if (h >> 8) % 2 else -1.0
-    norm = math.sqrt(sum(v * v for v in vec)) or 1.0
-    return [v / norm for v in vec]
+    """Hashing embedding of one text. Kept for compatibility; new
+    code should pick an embedder from embeddings.py explicitly."""
+    return HashingEmbedder(dims).embed_query(text)
 
 
 class Dense:
-    """Cosine search over hashing embeddings. See module docstring:
-    this is a lexical stand-in, not a semantic embedding model."""
+    """Cosine search over chunk embeddings from any Embedder.
 
-    def __init__(self, chunks: list[Chunk]):
+    Documents are embedded in one batch at construction, queries one
+    at a time. Vectors are re-normalised here even though embedders
+    promise unit length, so a custom embedder returning raw vectors
+    still gets cosine scores rather than dot products. A zero
+    document vector (hashing embedder, no usable tokens) scores 0
+    and is filtered out; a zero query vector returns nothing rather
+    than ranking the corpus by noise.
+    """
+
+    def __init__(self, chunks: list[Chunk], embedder: Embedder | None = None):
         self.chunks = chunks
-        self.vecs = [embed(c.title + " " + c.text) for c in chunks]
+        self.embedder: Embedder = embedder or HashingEmbedder()
+        texts = [c.title + " " + c.text for c in chunks]
+        vectors = self.embedder.embed_documents(texts) if texts else []
+        if len(vectors) != len(chunks):
+            raise EmbeddingError(
+                f"embedder returned {len(vectors)} vectors for {len(chunks)} chunks"
+            )
+        self.vecs = [normalise(v, allow_zero=True) for v in vectors]
+        dims = {len(v) for v in self.vecs}
+        if len(dims) > 1:
+            raise EmbeddingError(f"embedder returned mixed dimensions: {sorted(dims)}")
+        self.dims = dims.pop() if dims else None
 
     def search(self, query: str, k: int = 10) -> list[tuple[Chunk, float]]:
         _validate_k(k)
-        q = embed(query)
+        if not self.chunks:
+            return []
+        q = normalise(self.embedder.embed_query(query), allow_zero=True)
+        if self.dims is not None and len(q) != self.dims:
+            raise EmbeddingError(
+                f"query embedding has {len(q)} dimensions, "
+                f"documents have {self.dims}; they are not the same model"
+            )
+        if not any(q):
+            return []
         scored = [
             (c, sum(a * b for a, b in zip(q, v, strict=True)))
             for c, v in zip(self.chunks, self.vecs, strict=True)
         ]
-        # Zero or negative cosine is no lexical evidence at all;
-        # returning those chunks would poison fusion and abstention.
+        # Zero or negative cosine is no evidence at all; returning
+        # those chunks would poison fusion and abstention. With a
+        # real model this also drops genuinely unrelated chunks,
+        # whose cosine sits near or below zero.
         scored = [(c, s) for c, s in scored if s > 0]
         return sorted(scored, key=lambda x: -x[1])[:k]

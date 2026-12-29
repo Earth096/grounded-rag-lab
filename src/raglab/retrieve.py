@@ -16,6 +16,7 @@ would no longer be the only mode getting the extra signal.
 from typing import Any
 
 from .chunking import Chunk
+from .embeddings import Embedder
 from .index import BM25, Dense, _validate_k, tokens
 
 MODES = ("bm25", "dense", "hybrid")
@@ -63,8 +64,8 @@ def rerank(query: str, candidates: list[tuple[Chunk, float]]) -> list[dict[str, 
 
 
 class Retriever:
-    def __init__(self, chunks: list[Chunk]):
-        self.bm25, self.dense = BM25(chunks), Dense(chunks)
+    def __init__(self, chunks: list[Chunk], embedder: Embedder | None = None):
+        self.bm25, self.dense = BM25(chunks), Dense(chunks, embedder)
 
     def search(
         self, query: str, k: int = 5, pool: int = 20, mode: str = "hybrid"
